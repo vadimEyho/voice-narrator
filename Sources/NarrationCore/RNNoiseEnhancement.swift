@@ -12,9 +12,9 @@ public enum RNNoiseEnhancement {
 
         public var errorDescription: String? {
             switch self {
-            case .unavailable: "Не найден локальный модуль RNNoise. Выключите шумоподавление или установите полную сборку Voice Narrator."
-            case .unsupportedAudio: "Для RNNoise нужна корректная монофоническая дорожка с частотой от 8 до 48 кГц."
-            case .processing: "RNNoise не смог обработать этот звук. Оригинальная дорожка не изменена."
+            case .unavailable: studioText("Не найден локальный модуль RNNoise. Выключите шумоподавление или установите полную сборку Voice Narrator.", "The local RNNoise library is missing. Turn noise reduction off or install the full Voice Narrator build.")
+            case .unsupportedAudio: studioText("Для RNNoise нужна корректная монофоническая дорожка с частотой от 8 до 48 кГц.", "RNNoise requires a valid mono track with a sample rate from 8 to 48 kHz.")
+            case .processing: studioText("RNNoise не смог обработать этот звук. Оригинальная дорожка не изменена.", "RNNoise couldn't process this audio. The original track is unchanged.")
             }
         }
     }

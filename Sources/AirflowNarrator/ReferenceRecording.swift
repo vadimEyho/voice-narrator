@@ -34,7 +34,7 @@ private final class ReferenceCapture: ObservableObject {
         }
         guard live else { return }
         guard allowed else {
-            note = "Нет доступа к микрофону. Разрешите Voice Narrator доступ в Системных настройках → Конфиденциальность и безопасность → Микрофон."
+            note = studioText("Нет доступа к микрофону. Разрешите Voice Narrator доступ в Системных настройках → Конфиденциальность и безопасность → Микрофон.", "Microphone access is off. Allow Voice Narrator in System Settings → Privacy & Security → Microphone.")
             return
         }
         stopPlayback()
@@ -67,7 +67,7 @@ private final class ReferenceCapture: ObservableObject {
             }
         } catch {
             try? FileManager.default.removeItem(at: url)
-            note = "Не удалось начать запись. Проверьте, выбран ли микрофон в настройках звука."
+            note = studioText("Не удалось начать запись. Проверьте, выбран ли микрофон в настройках звука.", "Couldn't start recording. Check which microphone is selected in Sound settings.")
         }
     }
 
@@ -91,19 +91,19 @@ private final class ReferenceCapture: ObservableObject {
         guard let file = try? AVAudioFile(forReading: url),
               file.fileFormat.sampleRate > 0 else {
             try? FileManager.default.removeItem(at: url)
-            note = "Запись не сохранилась. Попробуйте ещё раз."
+            note = studioText("Запись не сохранилась. Попробуйте ещё раз.", "The recording wasn't saved. Try again.")
             return
         }
         let length = Double(file.length) / file.fileFormat.sampleRate
         guard (3...12).contains(length) else {
             try? FileManager.default.removeItem(at: url)
-            note = "Дубль слишком короткий. Нужны хотя бы 3 секунды; прочитайте фразу целиком."
+            note = studioText("Дубль слишком короткий. Нужны хотя бы 3 секунды; прочитайте фразу целиком.", "This take is too short. Record at least 3 seconds and read the full line.")
             return
         }
         if let old = take { try? FileManager.default.removeItem(at: old) }
         take = url
         elapsed = length
-        note = "Дубль готов. Прослушайте его и проверьте, что текст совпадает."
+        note = studioText("Дубль готов. Прослушайте его и проверьте, что текст совпадает.", "Your take is ready. Listen back and make sure the transcript matches.")
     }
 
     func togglePlayback() {
@@ -121,7 +121,7 @@ private final class ReferenceCapture: ObservableObject {
                     if self.player?.isPlaying != true { self.stopPlayback(); return }
                 }
             }
-        } catch { note = "Не удалось воспроизвести запись." }
+        } catch { note = studioText("Не удалось воспроизвести запись.", "Couldn't play the recording.") }
     }
 
     private func stopPlayback() {
@@ -155,8 +155,8 @@ private final class ReferenceCapture: ObservableObject {
         guard let take else { return }
         do {
             try Data(contentsOf: take).write(to: destination, options: .atomic)
-            note = "Оригинал сохранён: \(destination.lastPathComponent)."
-        } catch { note = "Не удалось сохранить WAV: \(error.localizedDescription)" }
+            note = studioText("Оригинал сохранён: \(destination.lastPathComponent).", "Original saved: \(destination.lastPathComponent).")
+        } catch { note = studioText("Не удалось сохранить WAV: \(error.localizedDescription)", "Couldn't save the WAV: \(error.localizedDescription)") }
     }
 }
 
@@ -187,24 +187,24 @@ struct ReferenceRecordingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 19) {
-            NarratorDialogTitle(icon: "mic.fill", title: "Голосовой референс",
-                                detail: "VoxCPM2 · запись только на этом Mac")
+            NarratorDialogTitle(icon: "mic.fill", title: studioText("Голосовой референс", "Voice Reference"),
+                                detail: studioText("VoxCPM2 · запись только на этом Mac", "VoxCPM2 · recorded locally on this Mac"))
             readPanel
             capturePanel
             Divider().opacity(0.7)
-            Toggle("Это мой голос, и я разрешаю использовать его для озвучки", isOn: $consent)
+            Toggle(studioText("Это мой голос, и я разрешаю использовать его для озвучки", "This is my voice, and I consent to using it for narration"), isOn: $consent)
                 .font(.callout)
             HStack(spacing: 10) {
-                Button("Закрыть") { dismiss() }
+                Button(studioText("Закрыть", "Close")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Spacer(minLength: 10)
-                Button("Сохранить WAV…", systemImage: "square.and.arrow.up") { save() }
+                Button(studioText("Сохранить WAV…", "Save WAV…"), systemImage: "square.and.arrow.up") { save() }
                     .disabled(!ready)
-                Button("Использовать в Vox") {
+                Button(studioText("Использовать в Vox", "Use in Vox")) {
                     guard let take = capture.take else { return }
                     if apply(take, language, transcript.trimmingCharacters(in: .whitespacesAndNewlines)) {
                         dismiss()
-                    } else { capture.note = "Не удалось применить дубль. Можно сохранить оригинал WAV." }
+                    } else { capture.note = studioText("Не удалось применить дубль. Можно сохранить оригинал WAV.", "Couldn't use this take. You can still save the original WAV.") }
                 }
                 .modifier(RecordButtonStyle(tint: glassTint.accent(for: theme)))
                 .keyboardShortcut(.defaultAction)
@@ -221,14 +221,14 @@ struct ReferenceRecordingView: View {
     private var readPanel: some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .center, spacing: 16) {
-                Label("Прочитай вслух", systemImage: "text.alignleft")
+                Label(studioText("Прочитай вслух", "Read aloud"), systemImage: "text.alignleft")
                     .font(.headline)
                 Spacer(minLength: 10)
-                Picker("Язык записи", selection: $language) {
+                Picker(studioText("Язык записи", "Recording language"), selection: $language) {
                     ForEach(Language.allCases) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
-                .accessibilityLabel("Язык записи")
+                .accessibilityLabel(studioText("Язык записи", "Recording language"))
                 .pickerStyle(.segmented)
                 .frame(width: 166)
                 .disabled(capture.recording || capture.requesting)
@@ -247,11 +247,11 @@ struct ReferenceRecordingView: View {
                 .frame(height: 110)
                 .background(Color(nsColor: .textBackgroundColor).opacity(0.76), in: readingSurface)
                 .overlay { readingSurface.strokeBorder(.primary.opacity(0.09)).allowsHitTesting(false) }
-                .accessibilityLabel("Текст для чтения и дословная расшифровка")
+                .accessibilityLabel(studioText("Текст для чтения и дословная расшифровка", "Read-aloud text and exact transcript"))
                 .disabled(capture.recording || capture.requesting)
             Text(language == .english
-                 ? "Читай по-английски своим обычным голосом. Не сглаживай и не усиливай акцент. Если сказал иначе, поправь текст после записи."
-                 : "Говори естественно, без музыки и фонового шума. Если сказал иначе, поправь текст после записи.")
+                 ? studioText("Читай по-английски своим обычным голосом. Не сглаживай и не усиливай акцент. Если сказал иначе, поправь текст после записи.", "Read in English in your normal voice. Don't hide or exaggerate your accent. Edit the transcript if you change any words.")
+                 : studioText("Говори естественно, без музыки и фонового шума. Если сказал иначе, поправь текст после записи.", "Speak naturally, without music or background noise. Edit the transcript if you change any words."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -267,7 +267,7 @@ struct ReferenceRecordingView: View {
                     if capture.recording { capture.finish() }
                     else { Task { await capture.start() } }
                 } label: {
-                    Label(capture.recording ? "Остановить" : (capture.take == nil ? "Начать запись" : "Перезаписать"),
+                    Label(capture.recording ? studioText("Остановить", "Stop") : (capture.take == nil ? studioText("Начать запись", "Start Recording") : studioText("Перезаписать", "Record Again")),
                           systemImage: capture.recording ? "stop.fill" : "mic.fill")
                         .fixedSize()
                 }
@@ -276,13 +276,13 @@ struct ReferenceRecordingView: View {
                 Button {
                     capture.togglePlayback()
                 } label: {
-                    Label(capture.playing ? "Стоп" : "Прослушать", systemImage: capture.playing ? "stop.fill" : "play.fill")
+                    Label(capture.playing ? studioText("Стоп", "Stop") : studioText("Прослушать", "Listen"), systemImage: capture.playing ? "stop.fill" : "play.fill")
                         .fixedSize()
                 }
                 .disabled(capture.take == nil || capture.recording || capture.requesting)
                 Spacer(minLength: 8)
                 if capture.requesting {
-                    ProgressView().controlSize(.small).accessibilityLabel("Ожидание доступа к микрофону")
+                    ProgressView().controlSize(.small).accessibilityLabel(studioText("Ожидание доступа к микрофону", "Waiting for microphone access"))
                 }
                 HStack(spacing: 4) {
                     Image(systemName: capture.recording ? "record.circle" : "timer")
@@ -290,7 +290,7 @@ struct ReferenceRecordingView: View {
                         .accessibilityHidden(true)
                     Text(capture.elapsed, format: .number.precision(.fractionLength(1)))
                         .monospacedDigit()
-                    Text("с").foregroundStyle(.secondary)
+                    Text(studioText("с", "s")).foregroundStyle(.secondary)
                 }
                 .font(.callout.weight(.medium))
                 .accessibilityElement(children: .combine)
@@ -298,9 +298,9 @@ struct ReferenceRecordingView: View {
             .controlSize(.large)
             ProgressView(value: capture.recording ? capture.peak : 0)
                 .tint(glassTint.accent(for: theme))
-                .accessibilityLabel("Уровень микрофона")
+                .accessibilityLabel(studioText("Уровень микрофона", "Microphone level"))
                 .accessibilityHidden(!capture.recording)
-            Text(capture.note.isEmpty ? "Цель: 7–10 секунд. Запись остановится автоматически примерно через 12 секунд." : capture.note)
+            Text(capture.note.isEmpty ? studioText("Цель: 7–10 секунд. Запись остановится автоматически примерно через 12 секунд.", "Aim for 7–10 seconds. Recording stops automatically after about 12 seconds.") : capture.note)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

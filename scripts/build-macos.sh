@@ -21,6 +21,12 @@ fi
 install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
 root="$app/Contents/Resources"
 cp README.md README.en.md README.ru.md THIRD_PARTY_NOTICES.md docs/DEEPFILTER.md docs/CLI.md docs/SWIFTUI_STYLE.md docs/SCENARIO.md docs/RNNOISE.md Resources/qwen_worker.py Resources/VoiceNarrator.icns Resources/OpticalGlass.jpg "$root/"
+for lang in en ru; do
+  ditto "Resources/$lang.lproj" "$root/$lang.lproj"
+done
+cp docs/AGENT_CLI.md AGENTS.md llms.txt "$root/"
+ditto docs "$root/docs"
+ditto examples "$root/examples"
 if [[ -d Resources/Examples ]]; then ditto Resources/Examples "$root/Examples"; fi
 ditto "$bin/FluidAudio_LuxTtsG2pResources.bundle" "$root/FluidAudio_LuxTtsG2pResources.bundle"
 # Keep the release ZIP self-contained for copyright notices; optional weights are not bundled.

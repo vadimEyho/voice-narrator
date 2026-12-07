@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Record a short reference for voice-over. The recording stays on this Mac.";
+"NSSpeechRecognitionUsageDescription" = "Transcribe a short voice reference on this Mac. If you decline, you can enter the transcript manually.";

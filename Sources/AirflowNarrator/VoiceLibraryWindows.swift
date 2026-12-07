@@ -1,3 +1,4 @@
+import NarrationCore
 import AppKit
 import AVFoundation
 import SwiftUI
@@ -28,10 +29,10 @@ private enum HistoryFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: "Все"
-        case .profiles: "Голоса"
-        case .recordings: "Записи"
-        case .exports: "Экспорт"
+        case .all: studioText("Все", "All")
+        case .profiles: studioText("Голоса", "Voices")
+        case .recordings: studioText("Записи", "Recordings")
+        case .exports: studioText("Экспорт", "Exports")
         }
     }
 
@@ -90,10 +91,10 @@ private struct HistoryNameRequest: Identifiable {
     let savingProfile: Bool
     var id: UUID { entry.id }
 
-    var title: String { savingProfile ? "Сохранить голос" : "Переименовать" }
+    var title: String { savingProfile ? studioText("Сохранить голос", "Save Voice") : studioText("Переименовать", "Rename") }
     var explanation: String {
-        savingProfile ? "Профиль сохранит выбранный дубль как голосовой референс." :
-            "Имя меняется только в библиотеке. Сам аудиофайл не переименовывается."
+        savingProfile ? studioText("Профиль сохранит выбранный дубль как голосовой референс.", "This profile saves the selected take as a voice reference.") :
+            studioText("Имя меняется только в библиотеке. Сам аудиофайл не переименовывается.", "Only the library name changes. The audio file isn't renamed.")
     }
     var icon: String { savingProfile ? "person.crop.circle.badge.plus" : "pencil" }
 }
@@ -126,15 +127,15 @@ private struct HistoryWindowContent: View {
         VStack(alignment: .leading, spacing: 16) {
             if !embedded { header }
             HStack(spacing: 12) {
-                Picker("Показать", selection: $filter) {
+                Picker(studioText("Показать", "Show"), selection: $filter) {
                     ForEach(HistoryFilter.allCases) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
-                .accessibilityLabel("Фильтр истории")
+                .accessibilityLabel(studioText("Фильтр истории", "History filter"))
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 350)
                 Spacer(minLength: 10)
-                TextField("Поиск по названию", text: $query)
+                TextField(studioText("Поиск по названию", "Search by name"), text: $query)
                     .textFieldStyle(.roundedBorder)
                     .frame(minWidth: 152, idealWidth: 192, maxWidth: 230)
             }
@@ -148,8 +149,8 @@ private struct HistoryWindowContent: View {
                 if visibleEntries.isEmpty {
                     ContentUnavailableView(
                         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                            ? (archived ? "Архив пуст" : "Пока нет записей")
-                            : "Ничего не найдено",
+                            ? (archived ? studioText("Архив пуст", "Archive is empty") : studioText("Пока нет записей", "No recordings yet"))
+                            : studioText("Ничего не найдено", "No results"),
                         systemImage: archived ? "archivebox" : "waveform",
                         description: Text(emptyDescription)
                     )
@@ -173,10 +174,10 @@ private struct HistoryWindowContent: View {
                     .allowsHitTesting(false)
             }
             HStack {
-                Label(archived ? "Архив не удаляет файлы" : "Хранится на этом Mac",
+                Label(archived ? studioText("Архив не удаляет файлы", "Archiving doesn't delete files") : studioText("Хранится на этом Mac", "Stored on this Mac"),
                       systemImage: archived ? "archivebox" : "lock")
                 Spacer()
-                Text("Показано: \(visibleEntries.count)")
+                Text(studioText("Показано: \(visibleEntries.count)", "Showing: \(visibleEntries.count)"))
                     .monospacedDigit()
             }
             .font(.caption)
@@ -186,8 +187,8 @@ private struct HistoryWindowContent: View {
         .frame(minWidth: embedded ? nil : 640, minHeight: embedded ? 160 : 420)
         .studioSheet()
         .onDisappear { player.stop() }
-        .alert("Файл или история недоступны", isPresented: $showingError) {
-            Button("ОК", role: .cancel) {}
+        .alert(studioText("Файл или история недоступны", "File or history unavailable"), isPresented: $showingError) {
+            Button(studioText("ОК", "OK"), role: .cancel) {}
         } message: { Text(message) }
         .sheet(item: $nameRequest) { request in
             HistoryNameSheet(request: request) { name in
@@ -205,12 +206,12 @@ private struct HistoryWindowContent: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            StudioSheetHeader(title: archived ? "Архив" : "Голоса и записи",
-                              subtitle: archived ? "Скрытые записи, профили и экспорт" : "Сохранённые голоса, записи, экспорт",
+            StudioSheetHeader(title: archived ? studioText("Архив", "Archive") : studioText("Голоса и записи", "Voices & Recordings"),
+                              subtitle: archived ? studioText("Скрытые записи, профили и экспорт", "Archived recordings, profiles, and exports") : studioText("Сохранённые голоса, записи, экспорт", "Saved voices, recordings, and exports"),
                               icon: archived ? "archivebox" : "waveform.badge.mic")
             Spacer(minLength: 10)
             if !archived {
-                Button("Архив", systemImage: "archivebox") { openWindow(id: "voice-archive") }
+                Button(studioText("Архив", "Archive"), systemImage: "archivebox") { openWindow(id: "voice-archive") }
                     .controlSize(.large)
             }
         }
@@ -218,14 +219,14 @@ private struct HistoryWindowContent: View {
 
     private var emptyDescription: String {
         if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "Попробуйте другое название или снимите фильтр."
+            return studioText("Попробуйте другое название или снимите фильтр.", "Try a different name or clear the filter.")
         }
-        if archived { return "Перемещённые сюда элементы можно восстановить в библиотеку." }
+        if archived { return studioText("Перемещённые сюда элементы можно восстановить в библиотеку.", "Items moved here can be restored to the library.") }
         switch filter {
-        case .all: return "Сохранённые записи, голосовые профили и экспорт появятся здесь."
-        case .profiles: return "Выберите запись и нажмите «Сохранить как голос»."
-        case .recordings: return "Сохраните дубль в окне записи."
-        case .exports: return "Экспортируйте WAV из основного окна."
+        case .all: return studioText("Сохранённые записи, голосовые профили и экспорт появятся здесь.", "Saved recordings, voice profiles, and exports appear here.")
+        case .profiles: return studioText("Выберите запись и нажмите «Сохранить как голос».", "Select a recording and choose Save as Voice.")
+        case .recordings: return studioText("Сохраните дубль в окне записи.", "Save a take from the recording window.")
+        case .exports: return studioText("Экспортируйте WAV из основного окна.", "Export a WAV from the main window.")
         }
     }
 
@@ -261,58 +262,58 @@ private struct HistoryWindowContent: View {
             if player.playing == entry.id {
                 Button {
                     player.stop()
-                } label: { Label("Остановить", systemImage: "stop.fill").labelStyle(.iconOnly) }
-                .help("Остановить прослушивание")
-                .accessibilityLabel("Остановить \(entry.name)")
+                } label: { Label(studioText("Остановить", "Stop"), systemImage: "stop.fill").labelStyle(.iconOnly) }
+                .help(studioText("Остановить прослушивание", "Stop listening"))
+                .accessibilityLabel(studioText("Остановить \(entry.name)", "Stop \(entry.name)"))
             } else {
                 Button {
                     play(entry)
-                } label: { Label("Прослушать", systemImage: "play.fill").labelStyle(.iconOnly) }
-                .help("Прослушать запись")
-                .accessibilityLabel("Прослушать \(entry.name)")
+                } label: { Label(studioText("Прослушать", "Listen"), systemImage: "play.fill").labelStyle(.iconOnly) }
+                .help(studioText("Прослушать запись", "Listen to the recording"))
+                .accessibilityLabel(studioText("Прослушать \(entry.name)", "Listen to \(entry.name)"))
             }
             if archived {
-                Button("Восстановить") { setArchive(false, entry) }
+                Button(studioText("Восстановить", "Restore")) { setArchive(false, entry) }
             } else {
                 if entry.kind == .voiceProfile, let onUseReference {
                     if activeVoiceID == entry.id {
-                        Label("Выбран", systemImage: "checkmark.circle.fill").font(.caption.weight(.medium))
+                        Label(studioText("Выбран", "Selected"), systemImage: "checkmark.circle.fill").font(.caption.weight(.medium))
                     } else {
-                        Button("Выбрать голос") { player.stop(); onUseReference(entry) }
+                        Button(studioText("Выбрать голос", "Select Voice")) { player.stop(); onUseReference(entry) }
                             .buttonStyle(.glass)
-                            .help("Выбрать этот голос и вернуться к сценарию")
+                            .help(studioText("Выбрать этот голос и вернуться к сценарию", "Use this voice and return to the script"))
                     }
                 }
                 Menu {
-                    Button("Показать файл в Finder", systemImage: "folder") { reveal(entry) }
-                    Button("Переименовать", systemImage: "pencil") {
+                    Button(studioText("Показать файл в Finder", "Show in Finder"), systemImage: "folder") { reveal(entry) }
+                    Button(studioText("Переименовать", "Rename"), systemImage: "pencil") {
                         nameRequest = HistoryNameRequest(entry: entry, savingProfile: false)
                     }
                     if entry.kind == .recording,
                        let transcript = entry.transcript,
                        !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Button("Сохранить как голос", systemImage: "person.crop.circle.badge.plus") {
+                        Button(studioText("Сохранить как голос", "Save as Voice"), systemImage: "person.crop.circle.badge.plus") {
                             nameRequest = HistoryNameRequest(entry: entry, savingProfile: true)
                         }
                     }
                     Divider()
-                    Button("Переместить в архив", systemImage: "archivebox") { setArchive(true, entry) }
+                    Button(studioText("Переместить в архив", "Move to Archive"), systemImage: "archivebox") { setArchive(true, entry) }
                 } label: {
-                    Label("Действия", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+                    Label(studioText("Действия", "Actions"), systemImage: "ellipsis.circle").labelStyle(.iconOnly)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
-                .accessibilityLabel("Действия для \(entry.name)")
+                .accessibilityLabel(studioText("Действия для \(entry.name)", "Actions for \(entry.name)"))
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .contextMenu {
-            Button("Показать файл в Finder", systemImage: "folder") { reveal(entry) }
+            Button(studioText("Показать файл в Finder", "Show in Finder"), systemImage: "folder") { reveal(entry) }
             if archived {
-                Button("Восстановить", systemImage: "arrow.uturn.backward") { setArchive(false, entry) }
+                Button(studioText("Восстановить", "Restore"), systemImage: "arrow.uturn.backward") { setArchive(false, entry) }
             } else {
-                Button("Переместить в архив", systemImage: "archivebox") { setArchive(true, entry) }
+                Button(studioText("Переместить в архив", "Move to Archive"), systemImage: "archivebox") { setArchive(true, entry) }
             }
         }
     }
@@ -327,9 +328,9 @@ private struct HistoryWindowContent: View {
 
     private func typeTitle(for entry: VoiceHistoryEntry) -> String {
         switch entry.kind {
-        case .recording: "Запись"
-        case .export: "Экспорт"
-        case .voiceProfile: "Голос"
+        case .recording: studioText("Запись", "Recording")
+        case .export: studioText("Экспорт", "Exports")
+        case .voiceProfile: studioText("Голос", "Voice")
         }
     }
 
@@ -382,7 +383,7 @@ private struct HistoryNameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             StudioSheetHeader(title: request.title, subtitle: request.explanation, icon: request.icon)
-            TextField("Название", text: $name)
+            TextField(studioText("Название", "Name"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .focused($nameFocused)
             if let issue {
@@ -390,8 +391,8 @@ private struct HistoryNameSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Отмена") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Сохранить") {
+                Button(studioText("Отмена", "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(studioText("Сохранить", "Save")) {
                     issue = apply(name.trimmingCharacters(in: .whitespacesAndNewlines))
                     if issue == nil { dismiss() }
                 }

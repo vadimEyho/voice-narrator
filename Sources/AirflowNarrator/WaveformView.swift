@@ -1,3 +1,6 @@
+#if SWIFT_PACKAGE
+import NarrationCore
+#endif
 import Accelerate
 import AVFoundation
 import SwiftUI
@@ -13,9 +16,9 @@ struct WaveformEnvelope: Sendable {
 
         var errorDescription: String? {
             switch self {
-            case .empty: "В записи нет аудиоданных."
-            case .tooLong: "Запись слишком длинная для построения волны."
-            case .readFailed: "Не удалось прочитать аудиоданные записи."
+            case .empty: studioText("В записи нет аудиоданных.", "This recording contains no audio data.")
+            case .tooLong: studioText("Запись слишком длинная для построения волны.", "This recording is too long to display a waveform.")
+            case .readFailed: studioText("Не удалось прочитать аудиоданные записи.", "Couldn't read the recording's audio data.")
             }
         }
     }
@@ -140,9 +143,9 @@ struct StudioWaveformView: View {
         .onKeyPress(.home) { if length > 0 { seek(0) }; return .handled }
         .onKeyPress(.end) { if length > 0 { seek(length) }; return .handled }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Волна и позиция воспроизведения")
-        .accessibilityValue(length > 0 ? "\(Self.timecode(displayedPosition)) из \(Self.timecode(length))" : "Нет записи")
-        .accessibilityHint("Стрелки перемещают воспроизведение на пять секунд")
+        .accessibilityLabel(studioText("Волна и позиция воспроизведения", "Waveform and playback position"))
+        .accessibilityValue(length > 0 ? studioText("\(Self.timecode(displayedPosition)) из \(Self.timecode(length))", "\(Self.timecode(displayedPosition)) of \(Self.timecode(length))") : studioText("Нет записи", "No recording"))
+        .accessibilityHint(studioText("Стрелки перемещают воспроизведение на пять секунд", "Arrow keys move playback by five seconds"))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: step(by: 5)

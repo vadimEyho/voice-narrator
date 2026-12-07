@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array><string>en</string><string>ru</string></array>
 	<key>CFBundleDisplayName</key>
 	<string>Voice Narrator</string>
 	<key>CFBundleExecutable</key>
@@ -15,16 +19,16 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.2</string>
+	<string>1.3.0</string>
 	<key>CFBundleVersion</key>
-	<string>15</string>
+	<string>16</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Чтобы записать короткий голосовой референс для озвучки. Запись остаётся на Mac.</string>
+	<string>Record a short reference for voice-over. The recording stays on this Mac.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Чтобы расшифровать короткий голосовой референс на этом Mac. При отказе текст можно ввести вручную.</string>
+	<string>Transcribe a short voice reference on this Mac. If you decline, you can enter the transcript manually.</string>
 </dict>
 </plist>

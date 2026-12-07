@@ -1,3 +1,4 @@
+import NarrationCore
 import AppKit
 import SwiftUI
 
@@ -227,10 +228,10 @@ enum StudioGlassColor: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .ice: "Лёд"
-        case .lavender: "Лаванда"
-        case .mint: "Мята"
-        case .amber: "Янтарь"
+        case .ice: studioText("Лёд", "Ice")
+        case .lavender: studioText("Лаванда", "Lavender")
+        case .mint: studioText("Мята", "Mint")
+        case .amber: studioText("Янтарь", "Amber")
         }
     }
 

@@ -25,9 +25,9 @@ struct VideoWorkspace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            NarratorDialogTitle(icon: "film.stack", title: "Озвучка для видео",
-                                detail: "Локальная задача для Alia или другого агента")
-            Text("Сохраняет текущий сценарий и настройки в отдельную папку. Агент получает WAV через CLI без открытого окна, аккаунта или сервера.")
+            NarratorDialogTitle(icon: "film.stack", title: studioText("Озвучка для видео", "Video Narration"),
+                                detail: studioText("Локальная задача для Alia или другого агента", "Local job for Alia or another agent"))
+            Text(studioText("Сохраняет текущий сценарий и настройки в отдельную папку. Агент получает WAV через CLI без открытого окна, аккаунта или сервера.", "Save the current script and settings in a job folder. An agent can render the WAV via CLI with no window, account, or server."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -37,12 +37,12 @@ struct VideoWorkspace: View {
             }
             Divider().opacity(0.7)
             HStack(spacing: 10) {
-                Button("Инструкция", systemImage: "book") {
+                Button(studioText("Инструкция", "Guide"), systemImage: "book") {
                     if let file = Bundle.main.url(forResource: "CLI", withExtension: "md") { NSWorkspace.shared.open(file) }
                 }
                 Spacer(minLength: 12)
-                Button("Закрыть") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Подготовить задачу…") { chooseDestination() }
+                Button(studioText("Закрыть", "Close")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(studioText("Подготовить задачу…", "Prepare Job…")) { chooseDestination() }
                     .modifier(VideoTaskButtonStyle())
                     .disabled(!model.hasText || busy)
                     .keyboardShortcut(.defaultAction)
@@ -56,23 +56,23 @@ struct VideoWorkspace: View {
 
     private var jobSummary: some View {
         VStack(alignment: .leading, spacing: 11) {
-            Label("Параметры задачи", systemImage: "slider.horizontal.3")
+            Label(studioText("Параметры задачи", "Job Settings"), systemImage: "slider.horizontal.3")
                 .font(.headline)
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 9) {
                 GridRow {
-                    Text("Голос").foregroundStyle(.secondary)
+                    Text(studioText("Голос", "Voice")).foregroundStyle(.secondary)
                     Text(jobVoice.title).fontWeight(.medium)
                 }
                 GridRow {
-                    Text("Обработка").foregroundStyle(.secondary)
-                    Text(SoundPreset.allCases.contains(where: { $0.rawValue == model.soundName }) ? model.soundName : "Студия · YouTube")
+                    Text(studioText("Обработка", "Processing")).foregroundStyle(.secondary)
+                    Text((SoundPreset(rawValue: model.soundName) ?? .studio).title)
                         .fontWeight(.medium)
                 }
             }
             .font(.callout)
             if referenceReady {
                 Divider().opacity(0.7)
-                Toggle("Включить копию выбранного референса в папку задачи", isOn: $includeReference)
+                Toggle(studioText("Включить копию выбранного референса в папку задачи", "Copy the selected voice reference into the job folder"), isOn: $includeReference)
                     .font(.callout)
             }
         }
@@ -97,10 +97,10 @@ struct VideoWorkspace: View {
             }
             if let created {
                 HStack(spacing: 10) {
-                    Button("Показать задачу", systemImage: "folder") {
+                    Button(studioText("Показать задачу", "Show Job Folder"), systemImage: "folder") {
                         NSWorkspace.shared.activateFileViewerSelecting([created])
                     }
-                    Button("Скопировать команду", systemImage: "document.on.document") {
+                    Button(studioText("Скопировать команду", "Copy Command"), systemImage: "document.on.document") {
                         let cli = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/voice-narrator")
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(shellQuote(cli.path) + " video --job " + shellQuote(created.path), forType: .string)
@@ -122,7 +122,7 @@ struct VideoWorkspace: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Выбрать папку"
+        panel.prompt = studioText("Выбрать папку", "Choose Folder")
         if panel.runModal() == .OK, let parent = panel.url {
             stage(in: parent)
         }
@@ -161,10 +161,10 @@ struct VideoWorkspace: View {
             let job = folder.appendingPathComponent("job.json")
             try JSONSerialization.data(withJSONObject: spec, options: [.prettyPrinted, .sortedKeys]).write(to: job, options: .atomic)
             created = job
-            note = "Задача готова. Результат появится рядом как narration.wav после запуска агентом."
+            note = studioText("Задача готова. Результат появится рядом как narration.wav после запуска агентом.", "Job ready. The agent will render narration.wav in the job folder.")
         } catch {
             if ownsFolder { try? FileManager.default.removeItem(at: folder) }
-            note = "Не удалось подготовить задачу: " + error.localizedDescription
+            note = studioText("Не удалось подготовить задачу: ", "Couldn't prepare the job: ") + error.localizedDescription
         }
     }
 }

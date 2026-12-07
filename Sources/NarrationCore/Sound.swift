@@ -35,6 +35,17 @@ public enum SoundPreset: String, CaseIterable, Identifiable, Sendable {
     case dry = "Без обработки", natural = "Естественный", warm = "Тёплый диктор"
     case dark = "Глубокий", clear = "Чёткая речь", soft = "Мягкий", studio = "Студия · YouTube"
     public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .dry: studioText(rawValue, "Unprocessed")
+        case .natural: studioText(rawValue, "Natural")
+        case .warm: studioText(rawValue, "Warm Narrator")
+        case .dark: studioText(rawValue, "Deep")
+        case .clear: studioText(rawValue, "Clear Speech")
+        case .soft: studioText(rawValue, "Soft")
+        case .studio: studioText(rawValue, "Studio · YouTube")
+        }
+    }
     public var settings: SoundSettings {
         switch self {
         case .dry: .init(trim: false)

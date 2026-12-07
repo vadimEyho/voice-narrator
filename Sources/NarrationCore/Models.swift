@@ -16,29 +16,29 @@ public enum SpeechModel: String, CaseIterable, Identifiable, Sendable {
     }
     public var label: String {
         switch self {
-        case .kokoro: "EN · готовые голоса · быстрый черновик"
-        case .supertonic: "RU · готовые голоса · длинные ролики"
-        case .lux: "EN · свой голос · 48 кГц"
-        case .qwen: "RU / EN · свой голос · подробная подача"
-        case .vox: "RU / EN · дизайн и клонирование · 48 кГц"
+        case .kokoro: studioText("EN · готовые голоса · быстрый черновик", "EN · built-in voices · quick drafts")
+        case .supertonic: studioText("RU · готовые голоса · длинные ролики", "RU · built-in voices · long-form narration")
+        case .lux: studioText("EN · свой голос · 48 кГц", "EN · your voice · 48 kHz")
+        case .qwen: studioText("RU / EN · свой голос · подробная подача", "RU / EN · your voice · delivery controls")
+        case .vox: studioText("RU / EN · дизайн и клонирование · 48 кГц", "RU / EN · voice design and cloning · 48 kHz")
         }
     }
     public var summary: String {
         switch self {
-        case .kokoro: "Для длинного английского текста и быстрых дублей. Есть выбор дикторов, собственного референса нет. Быстрее подбирать текст и паузы, чем на большой модели."
-        case .supertonic: "Для русской озвучки без референса. Четыре голоса и настраиваемое число шагов. Сложные имена и ударения проверьте на коротком дубле."
-        case .lux: "Для английской речи своим голосом. WAV 48 кГц, короткий референс на 3–5 секунд. На длинном тексте может понадобиться перегенерация отдельных фраз."
-        case .qwen: "Для финальной озвучки своим голосом на русском или английском. Локальная 8-битная версия с GPU MLX. Около 3,1 ГБ весов; лучше проверить несколько коротких фраз, прежде чем запускать длинный текст."
-        case .vox: "Для финальной дорожки. Полный BF16 без 4/8-битного квантования, 4,96 ГБ весов. Два встроенных тембра или свой референс. По нагрузке тяжелее; сначала оцените короткий дубль."
+        case .kokoro: studioText("Для длинного английского текста и быстрых дублей. Есть выбор дикторов, собственного референса нет. Быстрее подбирать текст и паузы, чем на большой модели.", "For long English scripts and quick takes. Choose a built-in voice; personal references are not supported. It is faster to iterate on wording and pauses than with larger models.")
+        case .supertonic: studioText("Для русской озвучки без референса. Четыре голоса и настраиваемое число шагов. Сложные имена и ударения проверьте на коротком дубле.", "For Russian narration without a reference. Four voices and adjustable steps. Check difficult names and stress in a short take.")
+        case .lux: studioText("Для английской речи своим голосом. WAV 48 кГц, короткий референс на 3–5 секунд. На длинном тексте может понадобиться перегенерация отдельных фраз.", "For English narration in your own voice. Exports 48 kHz WAV and uses a 3–5 second reference. Long scripts may need individual lines rendered again.")
+        case .qwen: studioText("Для финальной озвучки своим голосом на русском или английском. Локальная 8-битная версия с GPU MLX. Около 3,1 ГБ весов; лучше проверить несколько коротких фраз, прежде чем запускать длинный текст.", "For final narration in your own voice in Russian or English. Local 8-bit MLX version for GPU acceleration. About 3.1 GB of weights. Test a few short lines before a long script.")
+        case .vox: studioText("Для финальной дорожки. Полный BF16 без 4/8-битного квантования, 4,96 ГБ весов. Два встроенных тембра или свой референс. По нагрузке тяжелее; сначала оцените короткий дубль.", "For the final voice track. Full BF16 without 4/8-bit quantization, 4.96 GB of weights. Two built-in voices or your own reference. It is more demanding, so start with a short take.")
         }
     }
     public var published: String {
         switch self {
-        case .kokoro: "Внешний тест FluidAudio на M5 Pro: 31× real-time у одной ANE-конфигурации; это не замер этой сборки."
-        case .supertonic: "В тесте FluidAudio int6 сохранял текст стабильнее int4 на длинных английских фразах. На русский результат автоматически не переносится."
-        case .lux: "Авторы Core ML-порта сообщают до ~92× real-time на ядре GPU при полном пакете. Это не время ожидания первого результата в приложении."
-        case .qwen: "Авторы публикуют отдельные RU-бенчмарки. В независимом тесте на RTX 3090 Ti были и точные фразы, и повтор слов референса. Эти результаты не измеряют скорость Apple Silicon."
-        case .vox: "OpenBMB публикует результаты Seed-TTS и многоязычных тестов; 48 кГц описывает формат, а не гарантирует естественность. Большая модель не обязательно лучше на каждом голосе."
+        case .kokoro: studioText("Внешний тест FluidAudio на M5 Pro: 31× real-time у одной ANE-конфигурации; это не замер этой сборки.", "A FluidAudio test on M5 Pro reported 31× real-time for one ANE configuration. This build was not measured in that test.")
+        case .supertonic: studioText("В тесте FluidAudio int6 сохранял текст стабильнее int4 на длинных английских фразах. На русский результат автоматически не переносится.", "In FluidAudio testing, int6 was more stable than int4 on long English phrases. This does not establish the same result for Russian.")
+        case .lux: studioText("Авторы Core ML-порта сообщают до ~92× real-time на ядре GPU при полном пакете. Это не время ожидания первого результата в приложении.", "The Core ML port reports up to about 92× real-time for GPU processing with the full package. This is not app time to first audio.")
+        case .qwen: studioText("Авторы публикуют отдельные RU-бенчмарки. В независимом тесте на RTX 3090 Ti были и точные фразы, и повтор слов референса. Эти результаты не измеряют скорость Apple Silicon.", "The authors publish separate Russian benchmarks. An independent RTX 3090 Ti test found both accurate phrases and occasional reference repetition; it does not measure Apple Silicon performance.")
+        case .vox: studioText("OpenBMB публикует результаты Seed-TTS и многоязычных тестов; 48 кГц описывает формат, а не гарантирует естественность. Большая модель не обязательно лучше на каждом голосе.", "OpenBMB publishes Seed-TTS and multilingual results. The 48 kHz format does not guarantee naturalness, and a larger model is not better for every voice.")
         }
     }
     public var repository: String {
@@ -54,7 +54,7 @@ public enum SpeechModel: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .kokoro, .qwen, .vox: "Apache 2.0"
         case .supertonic: "Open RAIL-M"
-        case .lux: "Apache 2.0 · модель"
+        case .lux: studioText("Apache 2.0 · модель", "Apache 2.0 · model")
         }
     }
     public var url: URL { URL(string: "https://huggingface.co/" + repository)! }
@@ -137,12 +137,12 @@ public enum ModelError: LocalizedError {
     case workerMissing, runtimeMissing, notReady, worker(String), timedOut, invalidVoxControls
     public var errorDescription: String? {
         switch self {
-        case .workerMissing: "Не найден локальный модуль Qwen."
-        case .runtimeMissing: "Не установлен локальный MLX. Откройте «Модели» и нажмите «Подготовить»."
-        case .notReady: "Сначала подготовьте модель в каталоге."
+        case .workerMissing: studioText("Не найден локальный модуль Qwen.", "The local Qwen worker is missing.")
+        case .runtimeMissing: studioText("Не установлен локальный MLX. Откройте «Модели» и нажмите «Подготовить».", "Local MLX is not installed. Open Model Library and choose Prepare.")
+        case .notReady: studioText("Сначала подготовьте модель в каталоге.", "Prepare this model in the library first.")
         case .worker(let s): "MLX: \(s)"
-        case .timedOut: "Локальный MLX не отвечает. Повторите запуск или разделите сценарий."
-        case .invalidVoxControls: "VoxCPM2: подсказка до 320 символов, 4–30 шагов, сила подсказки 1,0–3,0."
+        case .timedOut: studioText("Локальный MLX не отвечает. Повторите запуск или разделите сценарий.", "Local MLX isn't responding. Retry or split the script into shorter parts.")
+        case .invalidVoxControls: studioText("VoxCPM2: подсказка до 320 символов, 4–30 шагов, сила подсказки 1,0–3,0.", "VoxCPM2: up to 320 characters of direction, 4–30 steps, and guidance from 1.0 to 3.0.")
         }
     }
 }
@@ -217,7 +217,7 @@ public enum QwenRuntime {
                    value.completed > last, value.completed <= value.total {
                     last = value.completed
                     lastSignal = clock.now
-                    await progress("MLX: фрагмент \(value.completed) из \(value.total)")
+                    await progress(studioText("MLX: фрагмент \(value.completed) из \(value.total)", "MLX: passage \(value.completed) of \(value.total)"))
                 }
                 let now = clock.now
                 if proc.isRunning &&
@@ -247,13 +247,13 @@ public enum QwenRuntime {
                 let end = (try? reader.seekToEnd()) ?? 0
                 try? reader.seek(toOffset: end > 4096 ? end - 4096 : 0)
                 let bytes = (try? reader.read(upToCount:4096)) ?? Data()
-                tail = String(String(decoding: bytes, as: UTF8.self).split(separator:"\n").last ?? "не удалось запустить локальный движок")
+                tail = String(decoding: bytes, as: UTF8.self).split(separator:"\n").last.map(String.init) ?? studioText("не удалось запустить локальный движок", "could not start the local engine")
             } else {
-                tail = "не удалось запустить локальный движок"
+                tail = studioText("не удалось запустить локальный движок", "could not start the local engine")
             }
             // Tracebacks may include raw text or local reference paths. Render
             // errors are intentionally generic; setup logs contain no script.
-            throw ModelError.worker(input == nil ? String(tail.prefix(240)) : "Синтез прерван локальным процессом. Попробуйте короткий фрагмент.")
+            throw ModelError.worker(input == nil ? String(tail.prefix(240)) : studioText("Синтез прерван локальным процессом. Попробуйте короткий фрагмент.", "The local process stopped synthesis. Try a shorter passage."))
         }
     }
 
@@ -264,12 +264,12 @@ public enum QwenRuntime {
             guard let path else { return -1 as Int32 }
             return Darwin.open(path, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
         }
-        guard fd >= 0 else { throw ModelError.worker("Не удалось открыть блокировку MLX.") }
+        guard fd >= 0 else { throw ModelError.worker(studioText("Не удалось открыть блокировку MLX.", "Couldn't open the MLX lock.")) }
         guard flock(fd, LOCK_EX | LOCK_NB) == 0 else {
             let busy = errno == EWOULDBLOCK
             _ = Darwin.close(fd)
             if busy { throw NarrationError.engineBusy }
-            throw ModelError.worker("Не удалось заблокировать MLX.")
+            throw ModelError.worker(studioText("Не удалось заблокировать MLX.", "Couldn't acquire the MLX lock."))
         }
         return fd
     }

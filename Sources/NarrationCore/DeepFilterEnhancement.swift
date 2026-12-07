@@ -10,12 +10,12 @@ public enum DeepFilterEnhancement {
         case notInstalled, installInProgress, badDistribution, unsupportedAudio, processing, timedOut
         public var errorDescription: String? {
             switch self {
-            case .notInstalled: "DeepFilterNet не установлен. Загрузите модель в настройках обработки."
-            case .installInProgress: "Загрузка DeepFilterNet уже выполняется."
-            case .badDistribution: "Не удалось проверить официальную сборку DeepFilterNet. Модель не установлена."
-            case .unsupportedAudio: "DeepFilterNet нужна монофоническая дорожка с частотой 24, 44,1 или 48 кГц, до 30 минут."
-            case .processing: "DeepFilterNet не смог обработать эту дорожку. Оригинал не изменён."
-            case .timedOut: "DeepFilterNet не ответил вовремя. Оригинал не изменён."
+            case .notInstalled: studioText("DeepFilterNet не установлен. Загрузите модель в настройках обработки.", "DeepFilterNet is not installed. Download it from Processing.")
+            case .installInProgress: studioText("Загрузка DeepFilterNet уже выполняется.", "A DeepFilterNet download is already running.")
+            case .badDistribution: studioText("Не удалось проверить официальную сборку DeepFilterNet. Модель не установлена.", "Couldn't verify the official DeepFilterNet package. The model was not installed.")
+            case .unsupportedAudio: studioText("DeepFilterNet нужна монофоническая дорожка с частотой 24, 44,1 или 48 кГц, до 30 минут.", "DeepFilterNet needs a mono track at 24, 44.1, or 48 kHz, up to 30 minutes long.")
+            case .processing: studioText("DeepFilterNet не смог обработать эту дорожку. Оригинал не изменён.", "DeepFilterNet couldn't process this track. The original is unchanged.")
+            case .timedOut: studioText("DeepFilterNet не ответил вовремя. Оригинал не изменён.", "DeepFilterNet timed out. The original is unchanged.")
             }
         }
     }
