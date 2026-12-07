@@ -1,0 +1,12 @@
+# Voice Narrator
+
+> Local English and Russian voice-over studio for Apple Silicon with a headless command-line interface for AI agents, video editors, and automation.
+
+macOS 26+. Bundled binary: Voice Narrator.app/Contents/MacOS/voice-narrator. Commands: models, prepare, render, video. No hosted synthesis service. Outputs: WAV and schema-versioned JSON.
+
+## Agent integration
+- [Agent quick start](https://github.com/vadimEyho/voice-narrator/blob/main/docs/AGENT_CLI.md): English setup, shell examples, output and error contract.
+- [CLI reference](https://github.com/vadimEyho/voice-narrator/blob/main/docs/CLI.md): Full syntax and JSON video job format.
+- [Agent instructions](https://github.com/vadimEyho/voice-narrator/blob/main/AGENTS.md): Discovery and operating guidelines.
+- [Example job](https://github.com/vadimEyho/voice-narrator/tree/main/examples/agent-job): Sample manifest and script.
+- [Release downloads](https://github.com/vadimEyho/voice-narrator/releases/latest): Apple Silicon app and included CLI.

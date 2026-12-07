@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Voice Narrator</title><desc id="desc">Local voice-over for Apple Silicon, with a script-to-WAV CLI for agents.</desc>
+<defs><linearGradient id="glass" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#293c53"/><stop offset="1" stop-color="#111820"/></linearGradient><linearGradient id="wave"><stop stop-color="#72dcd4"/><stop offset="1" stop-color="#bcccf5"/></linearGradient></defs>
+<rect width="1200" height="300" rx="28" fill="#111820"/><rect x="14" y="14" width="1172" height="272" rx="22" fill="url(#glass)" stroke="#56708c"/>
+<text x="64" y="75" fill="#89dfd7" font-size="16" letter-spacing="4" font-family="ui-monospace, Menlo, monospace">EIKHOLS STUDIO  /  LOCAL AUDIO</text>
+<text x="60" y="151" fill="#f1f4f8" font-size="68" font-weight="700" font-family="-apple-system, Helvetica, sans-serif">Voice Narrator</text>
+<text x="64" y="199" fill="#c6d5e7" font-size="26" font-family="-apple-system, Helvetica, sans-serif">A voice-over studio you can call from a terminal.</text>
+<rect x="64" y="226" width="268" height="34" rx="9" fill="#182532" stroke="#69849c"/>
+<text x="80" y="249" fill="#b9c9f0" font-size="15" font-family="ui-monospace, Menlo, monospace">SCRIPT → CLI → WAV + JSON</text>
+<path d="M780 151h12l12-25 16 53 16-95 16 132 16-117 16 82 16-57 14 25h10l10 10 16-43 16 71 16-110 16 148 16-121 16 84 16-48h20" fill="none" stroke="url(#wave)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

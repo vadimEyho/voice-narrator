@@ -1,8 +1,26 @@
 # Voice Narrator
 
-**A native voice-over studio for Apple Silicon.** Turn English or Russian scripts into WAV tracks for videos, podcasts, and narration without sending scripts or voice references to a hosted speech service.
+![Voice Narrator: local studio and agent CLI](docs/assets/voice-narrator.svg)
 
-[Download the latest release](https://github.com/vadimEyho/voice-narrator/releases/latest) · [Русская документация](README.ru.md) · [Script format](docs/SCENARIO.md) · [CLI](docs/CLI.md)
+**Local English and Russian voice-over for Apple Silicon.** Direct a script in the native macOS studio, or call the bundled **`voice-narrator` CLI** from an AI agent, shell script, or video-editing pipeline. Get a WAV track and a machine-readable JSON result without sending text or voice references to a hosted TTS service.
+
+[Download for macOS](https://github.com/vadimEyho/voice-narrator/releases/latest) · [Agent CLI quick start](docs/AGENT_CLI.md) · [Listen to demos](#listen-to-the-voices) · [По-русски](README.ru.md)
+
+## Agent mode: script in, WAV and JSON out
+
+The CLI runs without opening the app. No account, API key, or MCP server. Use `models` for discovery, `render` for a voice-over track, or `video --job` for repeatable narration jobs with prepared VoxCPM2 or Qwen models. Inspect the JSON result for output path, timing, and errors rather than parsing log text.
+
+```sh
+CLI="/Applications/Voice Narrator.app/Contents/MacOS/voice-narrator"
+"$CLI" models
+"$CLI" prepare --voice am_adam
+printf 'One take, ready for the edit.\n' |
+  "$CLI" render --voice am_adam --input - --out ./first-take.wav --preview --quiet
+```
+
+Install the app in Applications or adjust the binary path. Model preparation may download weights; synthesis runs locally.
+
+[English CLI guide](docs/AGENT_CLI.md) · [Example video job](examples/agent-job/) · [AGENTS.md](AGENTS.md) · [Full command reference](docs/CLI.md)
 
 ## Listen to the voices
 

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "job_id": "studio-narration-example-v1",
+  "input": "script.md",
+  "output": "narration.wav",
+  "voice": "voxENMale",
+  "preset": "studio",
+  "direction": "conversational",
+  "speed": 1.0,
+  "preview": false
+}
