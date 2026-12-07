@@ -1,0 +1,15 @@
+.build/
+.DS_Store
+*.wav
+*.m4a
+*.app/
+.DS_Store
+.env
+.env.*
+*.pem
+*.p12
+*.p8
+*.safetensors
+*.dmg
+*.zip
+.swiftpm/
