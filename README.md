@@ -38,10 +38,10 @@ Each pair uses the **same generated take**. The first file keeps the original sa
 
 ## Install and make a first take
 
-- **Requirements:** Apple Silicon and macOS 26 or newer. The interface is currently in Russian; synthesis supports English and Russian. Intel Macs are not tested or supported by this binary.
+- **Requirements:** Apple Silicon and macOS 26 or newer. The interface follows your macOS app language (English or Russian, with English fallback). Synthesis language is selected separately. Intel Macs are not tested or supported by this binary.
 - Download the release ZIP, extract **Voice Narrator.app**, and move it to Applications if desired. The release is **ad-hoc signed, not Apple-notarized**. A downloaded copy may be blocked by Gatekeeper. If you prefer not to approve an unnotarized download, build the app locally from the tagged source below. Do not disable Gatekeeper globally.
-- Open **Библиотека моделей** (Model Library), choose a model, and download it. Models are not included in the app. **Kokoro / Adam** is a quick English starting point. **Supertonic / M1** is an easy Russian option. **VoxCPM2** is the quality-first default; its roughly 5 GB checkpoint requires an additional local MLX setup. For VoxCPM2 and Qwen, install [uv](https://docs.astral.sh/uv/) and make Python 3.12 available via uv.
-- Enter text on **Главная** (Home). Press **Сгенерировать** (Generate) for a preview, then **Play** to listen. Export the script as a WAV stem for your editor. Compare Original and Studio at the same playback position.
+- Open **Model Library** (Библиотека моделей), choose a model, and download it. Models are not included in the app. **Kokoro / Adam** is a quick English starting point. **Supertonic / M1** is an easy Russian option. **VoxCPM2** is the quality-first default; its roughly 5 GB checkpoint requires an additional local MLX setup. For VoxCPM2 and Qwen, install [uv](https://docs.astral.sh/uv/) and make Python 3.12 available via uv.
+- Enter text on **Home** (Главная). Press **Generate** (Сгенерировать) for a preview, then **Play** to listen. Export the script as a WAV stem for your editor. Compare Original and Studio at the same playback position.
 - **Voice Reference** lets you record or import your *own* voice, or a voice you have explicit permission to use. Check the exact transcript and consent before using matching. Recordings, profiles, drafts, and history stay on your Mac; models and optional backends are downloaded only when requested. An explicitly exported job can include a copy of the reference. Review it before sharing.
 
 ## Direct a script
