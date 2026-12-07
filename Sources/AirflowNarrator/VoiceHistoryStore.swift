@@ -1,3 +1,6 @@
+#if SWIFT_PACKAGE
+import NarrationCore
+#endif
 import AVFoundation
 import Combine
 import Darwin
@@ -29,15 +32,15 @@ enum VoiceHistoryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: "Не удалось открыть хранилище истории."
-        case .damagedIndex: "История не загружается. Исходные данные оставлены без изменений."
-        case .missingEntry: "Запись не найдена в истории."
-        case .missingAudio: "Файл недоступен. Возможно, он был перемещён или удалён."
-        case .invalidName: "Введите название."
-        case .invalidRecording: "Нужен существующий аудиофайл."
-        case .missingTranscript: "Добавьте текст записи для голосового профиля."
-        case .busy: "История обновляется в другом окне или экземпляре. Попробуйте ещё раз."
-        case .capacity: "История достигла предельного размера. Данные не были изменены."
+        case .unavailable: studioText("Не удалось открыть хранилище истории.", "Couldn't open the history store.")
+        case .damagedIndex: studioText("История не загружается. Исходные данные оставлены без изменений.", "Couldn't load history. The original data was left unchanged.")
+        case .missingEntry: studioText("Запись не найдена в истории.", "This entry wasn't found in history.")
+        case .missingAudio: studioText("Файл недоступен. Возможно, он был перемещён или удалён.", "The file is unavailable. It may have been moved or deleted.")
+        case .invalidName: studioText("Введите название.", "Enter a name.")
+        case .invalidRecording: studioText("Нужен существующий аудиофайл.", "Select an existing audio file.")
+        case .missingTranscript: studioText("Добавьте текст записи для голосового профиля.", "Add the recording transcript to save a voice profile.")
+        case .busy: studioText("История обновляется в другом окне или экземпляре. Попробуйте ещё раз.", "Another window or instance is updating history. Try again.")
+        case .capacity: studioText("История достигла предельного размера. Данные не были изменены.", "The history store is full. Nothing was changed.")
         }
     }
 }

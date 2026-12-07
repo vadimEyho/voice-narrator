@@ -6,6 +6,14 @@ public enum DictionaryKind: String, CaseIterable, Identifiable, Sendable {
     case stress = "Ударения и произношение"
     case intonation = "Интонации"
     public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .abbreviations: studioText(rawValue, "Abbreviations")
+        case .slang: studioText(rawValue, "Slang")
+        case .stress: studioText(rawValue, "Stress & Pronunciation")
+        case .intonation: studioText(rawValue, "Intonation")
+        }
+    }
 }
 
 public struct GlossarySettings: Sendable {
@@ -96,11 +104,11 @@ public enum Lexicon {
 
     public static func entries(for model: SpeechModel, language: Language) -> [LexiconEntry] {
         let cues: [LexiconEntry] = [
-            .init(.intonation,"спокойно", model == .kokoro ? "Мягче, медленнее; удлиняются паузы на запятых." : "Медленнее, тише и с более длинными паузами между фрагментами."),
-            .init(.intonation,"энергично","Быстрее; короткие паузы и немного выше уровень."),
-            .init(.intonation,"акцент","Небольшое замедление и усиление блока."),
-            .init(.intonation,"вопросительно","Завершает фразу вопросительным знаком перед синтезом."),
-            .init(.intonation,"[pause: 700]","Точные 700 мс тишины, независимо от модели.")
+            .init(.intonation,studioText("спокойно", "calm"), model == .kokoro ? studioText("Мягче, медленнее; удлиняются паузы на запятых.", "Softer and slower, with longer pauses at commas.") : studioText("Медленнее, тише и с более длинными паузами между фрагментами.", "Slower and quieter, with longer pauses between passages.")),
+            .init(.intonation,studioText("энергично", "energetic"),studioText("Быстрее; короткие паузы и немного выше уровень.", "Faster, with shorter pauses and slightly higher level.")),
+            .init(.intonation,studioText("акцент", "emphasis"),studioText("Небольшое замедление и усиление блока.", "Slightly slower and more emphatic.")),
+            .init(.intonation,studioText("вопросительно", "question"),studioText("Завершает фразу вопросительным знаком перед синтезом.", "Ends the phrase with a question mark before synthesis.")),
+            .init(.intonation,"[pause: 700]",studioText("Точные 700 мс тишины, независимо от модели.", "Exactly 700 ms of silence, regardless of model."))
         ]
         if language == .russian { return russian + ruTech + cues }
         if model == .kokoro {

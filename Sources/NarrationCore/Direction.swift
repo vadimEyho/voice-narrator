@@ -45,13 +45,13 @@ public enum DirectionError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unknownInstruction(let s):
-            "Неизвестное указание: «\(s)». Используйте подсказки или сочетайте команды через запятую."
+            studioText("Неизвестное указание: «\(s)». Используйте подсказки или сочетайте команды через запятую.", "Unknown direction: “\(s)”. See the guide or combine directions with commas.")
         case .invalidCue(let s):
-            "Проверьте режиссёрскую метку: \(s)."
+            studioText("Проверьте режиссёрскую метку: \(s).", "Check the script direction: \(s).")
         case .lateAnchor(let target, let over):
-            "Текст перед \(Self.clock(target)) длиннее главы на \(String(format: "%.1f", over)) с. Ускорьте темп или сократите этот фрагмент."
+            studioText("Текст перед \(Self.clock(target)) длиннее главы на \(String(format: "%.1f", over)) с. Ускорьте темп или сократите этот фрагмент.", "The text before \(Self.clock(target)) overruns by \(String(format: "%.1f", over)) seconds. Speed up or shorten that passage.")
         case .unusedCue:
-            "В конце сценария осталась пометка без текста. Для финальной тишины используйте [end: 15:00]."
+            studioText("В конце сценария осталась пометка без текста. Для финальной тишины используйте [end: 15:00].", "The script ends with a cue but no text. For trailing silence, use [end: 15:00].")
         }
     }
 
@@ -128,7 +128,7 @@ public struct DirectedScript: Sendable {
                     voxPrompt = nil
                 } else {
                     guard let validated = try? VoxControls(prompt: value).validated(), !validated.prompt.isEmpty else {
-                        throw DirectionError.invalidCue("[vox: …] (нужно указание длиной от 1 до 320 символов или default)")
+                        throw DirectionError.invalidCue(studioText("[vox: …] (нужно указание длиной от 1 до 320 символов или default)", "[vox: …] (enter 1–320 characters of direction, or default)"))
                     }
                     voxPrompt = validated.prompt
                 }

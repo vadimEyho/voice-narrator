@@ -7,7 +7,7 @@ import FluidAudio
 public enum Language: String, CaseIterable, Identifiable, Sendable {
     case english = "en", russian = "ru"
     public var id: String { rawValue }
-    public var title: String { self == .english ? "English" : "Русский" }
+    public var title: String { self == .english ? "English" : studioText("Русский", "Russian") }
 }
 
 public enum Voice: String, CaseIterable, Identifiable, Sendable {
@@ -33,18 +33,18 @@ public enum Voice: String, CaseIterable, Identifiable, Sendable {
     }
     public var title: String {
         switch self {
-        case .heart: "Heart · женский"
-        case .bella: "Bella · женский"
-        case .adam: "Adam · мужской"
-        case .own: "Мой голос · по записи"
-        case .m1: "M1 · мужской"
-        case .m2: "M2 · мужской"
-        case .f1: "F1 · женский"
-        case .f2: "F2 · женский"
-        case .qwenEN,.qwenRU: "Мой голос · Qwen"
-        case .voxENMale,.voxRUMale: "Studio · мужской"
-        case .voxENFemale,.voxRUFemale: "Studio · женский"
-        case .voxENClone,.voxRUClone: "Мой голос · VoxCPM2"
+        case .heart: studioText("Heart · женский", "Heart · female")
+        case .bella: studioText("Bella · женский", "Bella · female")
+        case .adam: studioText("Adam · мужской", "Adam · male")
+        case .own: studioText("Мой голос · по записи", "My Voice · reference recording")
+        case .m1: studioText("M1 · мужской", "M1 · male")
+        case .m2: studioText("M2 · мужской", "M2 · male")
+        case .f1: studioText("F1 · женский", "F1 · female")
+        case .f2: studioText("F2 · женский", "F2 · female")
+        case .qwenEN,.qwenRU: studioText("Мой голос · Qwen", "My Voice · Qwen")
+        case .voxENMale,.voxRUMale: studioText("Studio · мужской", "Studio · male")
+        case .voxENFemale,.voxRUFemale: studioText("Studio · женский", "Studio · female")
+        case .voxENClone,.voxRUClone: studioText("Мой голос · VoxCPM2", "My Voice · VoxCPM2")
         }
     }
 }
@@ -62,15 +62,15 @@ public enum NarrationError: LocalizedError {
     case empty, tooLong, noReference, badReference, noAudio, invalidOutput, engineBusy, audioLimit, voxCuesRequireVox
     public var errorDescription: String? {
         switch self {
-        case .empty: "Введите текст для озвучки."
-        case .tooLong: "Текст слишком длинный. Разделите его на части до 25 000 знаков."
-        case .noReference: "Выберите запись своего голоса и введите её точную английскую расшифровку."
-        case .badReference: "Проверьте длину референса для выбранной модели. Один голос, без музыки и длинных пауз."
-        case .noAudio: "Движок не вернул слышимую речь."
-        case .invalidOutput: "Не удалось записать дорожку WAV."
-        case .engineBusy: "Движок уже занят. Дождитесь окончания подготовки или синтеза."
-        case .audioLimit: "Дорожка длиннее 30 минут. Разделите сценарий на части."
-        case .voxCuesRequireVox: "Режиссёрские метки [vox: …] доступны для VoxCPM2. Выберите голос Vox или уберите эти метки."
+        case .empty: studioText("Введите текст для озвучки.", "Enter text to narrate.")
+        case .tooLong: studioText("Текст слишком длинный. Разделите его на части до 25 000 знаков.", "The script is too long. Split it into parts of up to 25,000 characters.")
+        case .noReference: studioText("Выберите запись своего голоса и введите её точную английскую расшифровку.", "Select a recording of your voice and enter its exact transcript.")
+        case .badReference: studioText("Проверьте длину референса для выбранной модели. Один голос, без музыки и длинных пауз.", "Check the reference duration for the selected model. Use one voice with no music or long pauses.")
+        case .noAudio: studioText("Движок не вернул слышимую речь.", "The engine didn't return audible speech.")
+        case .invalidOutput: studioText("Не удалось записать дорожку WAV.", "Couldn't write the WAV track.")
+        case .engineBusy: studioText("Движок уже занят. Дождитесь окончания подготовки или синтеза.", "The engine is busy. Wait for setup or synthesis to finish.")
+        case .audioLimit: studioText("Дорожка длиннее 30 минут. Разделите сценарий на части.", "The audio exceeds 30 minutes. Split the script into parts.")
+        case .voxCuesRequireVox: studioText("Режиссёрские метки [vox: …] доступны для VoxCPM2. Выберите голос Vox или уберите эти метки.", "The [vox: …] direction tags require VoxCPM2. Choose a Vox voice or remove those tags.")
         }
     }
 }
@@ -197,7 +197,7 @@ public actor Engine {
             guard voice.referenceRange.contains(seconds) else { throw NarrationError.badReference }
         }
         let sampleRate = voice.model == .supertonic ? 44_100 : (voice == .own || voice.model == .vox ? 48_000 : 24_000)
-        await progress("Подготовка модели. При первом запуске скачиваются только её файлы…")
+        await progress(studioText("Подготовка модели. При первом запуске скачиваются только её файлы…", "Preparing the model. The first run downloads model files only…"))
         var qwenAudio: [[Float]] = []
         var ruStyle: Supertonic3VoiceStyle?
         if voice.model.isMLX {
@@ -264,7 +264,7 @@ public actor Engine {
                     ready[index] = line
                     try assembleReady()
                 }
-                await progress("Озвучиваю фрагмент \(i + 1) из \(parts.count)…")
+                await progress(studioText("Озвучиваю фрагмент \(i + 1) из \(parts.count)…", "Rendering passage \(i + 1) of \(parts.count)…"))
                 let tempo = min(1.28, max(0.74, part.direction.speed * speed))
                 let line: [Float]
                 if voice.model.isMLX {
@@ -304,10 +304,10 @@ public actor Engine {
         }
         try Task.checkCancellation()
         if let strength = sound.deepFilterStrength, strength != 0 {
-            await progress("Обрабатываю голос в DeepFilterNet…")
+            await progress(studioText("Обрабатываю голос в DeepFilterNet…", "Processing audio with DeepFilterNet…"))
             samples = try await DeepFilterEnhancement.process(samples, sampleRate: sampleRate, strength: strength)
         }
-        await progress("Готовлю WAV для монтажа…")
+        await progress(studioText("Готовлю WAV для монтажа…", "Preparing the WAV for editing…"))
         try Task.checkCancellation()
         if let target = sound.masterLUFS {
             VoiceMaster.apply(&samples,rate:sampleRate,target:target,headroom:sound.outputHeadroom)
